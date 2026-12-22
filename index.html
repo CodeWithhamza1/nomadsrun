@@ -5217,9 +5217,9 @@ const LEVELS = [null, { t: '' }, { t: 'Full-width barriers', k: 'lowAll' }, { t:
 /* every level carries a small goal; finishing it pays score and pushes the storm back */
 const GOALS = [['motes', 8, 'Collect motes'], ['near', 1, 'Near misses'], ['clean', 1, 'Take no hits'], ['sprint', 160, 'Sprint metres'], ['jump', 4, 'Jumps'], ['coins', 30, 'Collect coins'], ['smash', 1, 'Smash with Dash'], ['near', 3, 'Near misses']];
 const levelOf = run => 1 + Math.floor(Math.max(0, run) / LEVEL_LEN);
-/* three times the old opening pace, then a gentle climb that flattens out at a hard ceiling.
+/* twice the old opening pace, then a gentle climb that flattens out at a hard ceiling.
    Gaps are laid out in seconds, not metres, so reaction time stays human however fast the ground moves. */
-const START_V = 35.4, TOP_V = 44, MAX_V = 47;
+const START_V = 23.6, TOP_V = 40, MAX_V = 44;
 const levelSpeed = n => Math.min(MAX_V, (START_V + (TOP_V - START_V) * (1 - Math.exp(-(n - 1) / 14))) * diff().v * SAVE.paceMul);
 const NATIVE = [['tumble', 'drop', 'twister'], ['spore', 'snap'], ['shard', 'drop', 'geyser'], ['geyser', 'drop', 'geyser'], ['snap', 'geyser', 'drop'], ['beam', 'beam', 'drop', 'shard'], ['twister', 'geyser', 'drop']];
 /* collision band for each type: [half depth, lowest y that hits, highest y that hits] */
@@ -6027,7 +6027,7 @@ function updateCamera(dt) {
   const hv = hh * (.014 + G.speed * .0004); camera.position.x += (Math.sin(time * 1.3) + Math.sin(time * 2.9) * .5) * hv; camera.position.y += (Math.sin(time * 1.7 + 1)  ) * hv;
   if (shake > 0) { shake = Math.max(0, shake - dt * 1.9); const s = REDUCED ? 0 : shake * shake * .32 * SAVE.shakeAmt; camera.position.x += rand(-s, s); camera.position.y += rand(-s, s); }
   camera.lookAt(camAt); fill.position.set(camera.position.x, 5, camera.position.z); fill.intensity = lerp(2.1, 1.15, t); camera.rotateZ(-p.vx * .0035 * t - (SAVE.tilt && motion.live ? motion.steer() * .035 * t : 0));
-  fov = damp(fov, (tall ? 66 : 54) + SAVE.fov + ((p.dash > 0 ? 17 : G.sprinting ? 6 : 0) + clamp(G.speed - 26, 0, 30) * .22 + G.kick * 7) * t, 6, dt); camera.fov = fov; camera.updateProjectionMatrix(); sky.position.copy(camera.position); silMeshes.forEach(m => { m.position.x = camera.position.x; m.position.z = camera.position.z; });
+  fov = damp(fov, (tall ? 66 : 54) + SAVE.fov + ((p.dash > 0 ? 17 : G.sprinting ? 6 : 0) + clamp(G.speed - 18, 0, 34) * .22 + G.kick * 7) * t, 6, dt); camera.fov = fov; camera.updateProjectionMatrix(); sky.position.copy(camera.position); silMeshes.forEach(m => { m.position.x = camera.position.x; m.position.z = camera.position.z; });
 }
 
 function update(dt) {
@@ -6047,8 +6047,8 @@ function update(dt) {
   if (p.dash > 0 && !REDUCED) for (let i = 0; i < 2; i++) fx.add(p.x + (i ? 1 : -1) * rand(.8, 1.9), rand(.2, 2.4), rand(-3, 0), 0, 0, 14, .07, .35, 0x9fe4ff, 0, .6, 1);
   /* storm presentation: distance, lightning, thunder */
   const sz = state === 'menu' ? 16 : 6 + G.gap * .5; stormWall.position.z = damp(stormWall.position.z, sz, 2, dt); stormWall.visible = camT < .98; nextFlash -= dt; if (nextFlash < 0) { nextFlash = rand(3, 9) * (1.3 - G.stormK); flash = 1; if (G.stormK > .2 && state === 'playing' || state === 'menu') audio.play('thunder'); } flash = Math.max(0, flash - dt * 3.2); stormWall.material.uniforms.uFlash.value = REDUCED ? 0 : flash * flash;
-  ui.css('nrsw-dark', 'opacity', (state === 'menu' ? 0 : G.stormK * .92).toFixed(2)); post.ca = damp(post.ca, p.dash > 0 && !REDUCED ? .02 : 0, 8, dt); post.blur = damp(post.blur, state !== 'playing' || REDUCED ? 0 : (p.dash > 0 ? .2 : 0) + (G.sprinting ? .1 : 0) + clamp((G.speed - 34) / 30, 0, 1) * .1, 6, dt); post.vig = damp(post.vig, p.dash > 0 ? .9 : p.haze > 0 ? .6 : 0, 6, dt);
-  audio.setStorm(state === 'gameover' ? 0 : G.stormK); audio.setWind(state === 'playing' ? clamp((G.speed - 8) / 60, 0, 1) : state === 'menu' ? .12 : 0, p.y > .1); audio.tick(clamp((G.speed - 28) / 22, 0, 1), state === 'playing'); updateCamera(real); if (state === 'playing' || state === 'gameover') ui.hud();
+  ui.css('nrsw-dark', 'opacity', (state === 'menu' ? 0 : G.stormK * .92).toFixed(2)); post.ca = damp(post.ca, p.dash > 0 && !REDUCED ? .02 : 0, 8, dt); post.blur = damp(post.blur, state !== 'playing' || REDUCED ? 0 : (p.dash > 0 ? .2 : 0) + (G.sprinting ? .1 : 0) + clamp((G.speed - 28) / 32, 0, 1) * .1, 6, dt); post.vig = damp(post.vig, p.dash > 0 ? .9 : p.haze > 0 ? .6 : 0, 6, dt);
+  audio.setStorm(state === 'gameover' ? 0 : G.stormK); audio.setWind(state === 'playing' ? clamp((G.speed - 8) / 60, 0, 1) : state === 'menu' ? .12 : 0, p.y > .1); audio.tick(clamp((G.speed - 20) / 24, 0, 1), state === 'playing'); updateCamera(real); if (state === 'playing' || state === 'gameover') ui.hud();
 }
 /* Frame pacing. High-refresh screens (90/120 Hz) that cannot be fed every refresh deliver frames 8, 17, 25 ms apart,
    which reads as jerking. Measure the screen, then draw on every refresh or on every 2nd/3rd one, evenly. */
